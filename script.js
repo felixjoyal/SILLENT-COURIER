@@ -116,6 +116,12 @@ function interact() {
     packageStatus = "Carrying package";
   } else if (packageObject.carried && rectsOverlap(player, warehouse.delivery)) {
     packageStatus = "Package delivered";
+  } else if (packageObject.carried) {
+    packageObject.carried = false;
+    packageObject.x = player.x;
+    packageObject.y = player.y + player.h;
+    noise = Math.max(noise, player.mode === "crouch" ? 8 : 22);
+    packageStatus = "Package dropped";
   }
 }
 
