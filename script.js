@@ -8,7 +8,7 @@ const warehouse = {
   doors: [{ x: 470, y: 70, w: 20, h: 110 }, { x: 470, y: 250, w: 20, h: 110 }],
   delivery: { x: 850, y: 95, w: 70, h: 55 }
 };
-const player = { x: 35, y: 95, w: 24, h: 34, speed: 140, frame: 0 };
+const player = { x: 35, y: 95, w: 24, h: 34, baseHeight: 34, speed: 140, frame: 0, mode: "walk" };
 const packageObject = { x: 210, y: 105, w: 22, h: 20, carried: false };
 let packageStatus = "Package ready";
 let noise = 0;
@@ -87,7 +87,9 @@ function drawSensors() {
 
 function updateNoise(dt) {
   let generated = 0;
-  if (keys.ArrowLeft || keys.ArrowRight || keys.ArrowUp || keys.ArrowDown || keys.a || keys.d || keys.w || keys.s) generated = 18;
+  if (keys.ArrowLeft || keys.ArrowRight || keys.ArrowUp || keys.ArrowDown || keys.a || keys.d || keys.w || keys.s) {
+    generated = player.mode === "run" ? 30 : (player.mode === "crouch" ? 7 : 18);
+  }
   sensors.forEach(sensor => {
     const distance = Math.hypot(player.x - sensor.x, player.y - sensor.y);
     if (distance < sensor.radius) noise = Math.max(noise, generated * (1 - distance / sensor.radius));
@@ -113,12 +115,16 @@ function update(dt) {
   if (dx || dy) {
     const length = Math.hypot(dx, dy); dx /= length; dy /= length;
     const oldX = player.x, oldY = player.y;
-    player.x += dx * player.speed * dt;
+    player.mode = keys.control ? "run" : (keys.shift ? "crouch" : "walk");
+    player.h = player.mode === "crouch" ? 22 : player.baseHeight;
+    const moveSpeed = player.mode === "run" ? 220 : (player.mode === "crouch" ? 70 : 140);
+    player.x += dx * moveSpeed * dt;
     if (!inCorridor(player) || warehouse.doors.some(r => rectsOverlap(player, r))) player.x = oldX;
-    player.y += dy * player.speed * dt;
+    player.y += dy * moveSpeed * dt;
     if (!inCorridor(player) || warehouse.doors.some(r => rectsOverlap(player, r))) player.y = oldY;
     player.frame += dt * 8;
   }
+  if (!dx && !dy) { player.mode = "idle"; player.h = player.baseHeight; }
   updateNoise(dt);
 }
 
