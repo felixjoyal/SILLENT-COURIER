@@ -9,6 +9,8 @@ const warehouse = {
   delivery: { x: 850, y: 95, w: 70, h: 55 }
 };
 const player = { x: 35, y: 95, w: 24, h: 34, speed: 140, frame: 0 };
+const packageObject = { x: 210, y: 105, w: 22, h: 20, carried: false };
+let packageStatus = "Package ready";
 const keys = {};
 
 function rectsOverlap(a, b) { return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y; }
@@ -36,6 +38,37 @@ function drawPlayer() {
   ctx.fillRect(player.x + 15, player.y + player.h - 5, 6, 5 - leg);
 }
 
+function drawPackage() {
+  if (packageObject.carried) {
+    packageObject.x = player.x + player.w;
+    packageObject.y = player.y + 8;
+  }
+  if (!packageObject.carried || packageObject.carried) {
+    ctx.fillStyle = "#c58a45";
+    ctx.fillRect(packageObject.x, packageObject.y, packageObject.w, packageObject.h);
+    ctx.fillStyle = "#75451f";
+    ctx.fillRect(packageObject.x + 9, packageObject.y, 4, packageObject.h);
+  }
+}
+
+function drawHud() {
+  ctx.fillStyle = "rgba(4,8,12,.85)";
+  ctx.fillRect(0, 0, canvas.width, 52);
+  ctx.fillStyle = "#fff";
+  ctx.font = "16px system-ui";
+  ctx.fillText(packageStatus, 16, 32);
+  ctx.fillText("Press E to interact", 780, 32);
+}
+
+function interact() {
+  if (!packageObject.carried && rectsOverlap(player, packageObject)) {
+    packageObject.carried = true;
+    packageStatus = "Carrying package";
+  } else if (packageObject.carried && rectsOverlap(player, warehouse.delivery)) {
+    packageStatus = "Package delivered";
+  }
+}
+
 function update(dt) {
   let dx = 0, dy = 0;
   if (keys.ArrowLeft || keys.a) dx--;
@@ -58,7 +91,9 @@ function loop(time) {
   loop.last = time;
   update(dt);
   drawWarehouse();
+  drawPackage();
   drawPlayer();
+  drawHud();
   requestAnimationFrame(loop);
 }
 
@@ -67,6 +102,10 @@ function startGame() {
   requestAnimationFrame(loop);
 }
 
-window.addEventListener("keydown", e => { keys[e.key.toLower] = true; });
+window.addEventListener("keydown", e => {
+  const key = e.key.toLower;
+  keys[key] = true;
+  if (key === "e") interact();
+});
 window.addEventListener("keyup", e => { keys[e.key.toLower] = false; });
 startButton.addEventListener("click", startGame);
