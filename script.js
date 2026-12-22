@@ -91,7 +91,8 @@ function drawHud() {
 
 function drawSensors() {
   ctx.save();
-  sensors.forEach(sensor => {
+  sensors.forEach((sensor, index) => {
+    sensor.angle = (sensor.angle || 0) + (index ? .012 : -.009);
     ctx.fillStyle = "rgba(255,196,74,.12)";
     ctx.beginPath();
     ctx.arc(sensor.x, sensor.y, sensor.radius, 0, Math.PI * 2);
@@ -100,6 +101,12 @@ function drawSensors() {
     ctx.beginPath();
     ctx.arc(sensor.x, sensor.y, sensor.radius, 0, Math.PI * 2);
     ctx.stroke();
+    ctx.fillStyle = "rgba(255,196,74,.08)";
+    ctx.beginPath();
+    ctx.moveTo(sensor.x, sensor.y);
+    ctx.arc(sensor.x, sensor.y, sensor.radius, sensor.angle - .35, sensor.angle + .35);
+    ctx.closePath();
+    ctx.fill();
     ctx.fillStyle = "#ffc44a";
     ctx.fillRect(sensor.x - 7, sensor.y - 7, 14, 14);
   });
