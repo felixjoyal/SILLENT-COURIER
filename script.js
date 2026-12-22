@@ -10,7 +10,12 @@ const warehouse = {
 };
 const player = { x: 35, y: 95, w: 24, h: 34, baseHeight: 34, speed: 140, frame: 0, mode: "walk" };
 let currentLevel = 1;
-const switches = [{ x: 430, y: 205, w: 18, h: 18, active: false, label: "Security" }];
+const switches = [
+  { x: 430, y: 205, w: 18, h: 18, active: false, label: "Security", sequence: 1 },
+  { x: 500, y: 205, w: 18, h: 18, active: false, label: "Vent", sequence: 2 },
+  { x: 570, y: 205, w: 18, h: 18, active: false, label: "Safe zone", sequence: 3 }
+];
+let puzzleStep = 1;
 const cameras = [{ x: 820, y: 120, angle: 2.3 }];
 const packageObject = { x: 210, y: 105, w: 22, h: 20, carried: false };
 let packageStatus = "Package ready";
@@ -155,8 +160,13 @@ function updateNoise(dt) {
 function interact() {
   const control = switches.find(s => rectsOverlap(player, s));
   if (control) {
-    control.active = !control.active;
-    packageStatus = control.active ? "Security switch ON" : "Security switch OFF";
+    if (control.sequence === puzzleStep) {
+      control.active = true;
+      puzzleStep++;
+      packageStatus = puzzleStep > switches.length ? "Puzzle complete" : `Activate switch ${puzzleStep}`;
+    } else {
+      packageStatus = `Wrong sequence - expected ${puzzleStep}`;
+    }
     return;
   }
   if (!packageObject.carried && rectsOverlap(player, packageObject)) {
