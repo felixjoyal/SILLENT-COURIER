@@ -11,6 +11,7 @@ const warehouse = {
 const player = { x: 35, y: 95, w: 24, h: 34, baseHeight: 34, speed: 140, frame: 0, mode: "walk" };
 let currentLevel = 1;
 const switches = [{ x: 430, y: 205, w: 18, h: 18, active: false, label: "Security" }];
+const cameras = [{ x: 820, y: 120, angle: 2.3 }];
 const packageObject = { x: 210, y: 105, w: 22, h: 20, carried: false };
 let packageStatus = "Package ready";
 let noise = 0;
@@ -177,6 +178,20 @@ function interact() {
       ctx.fillRect(control.x, control.y, control.w, control.h);
     });
   }
+
+  function drawCameras() {
+    cameras.forEach(camera => {
+      camera.angle += .008;
+      ctx.fillStyle = "rgba(255,70,90,.14)";
+      ctx.beginPath();
+      ctx.moveTo(camera.x, camera.y);
+      ctx.arc(camera.x, camera.y, 150, camera.angle - .25, camera.angle + .25);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#ef5b67";
+      ctx.beginPath(); ctx.arc(camera.x, camera.y, 8, 0, Math.PI * 2); ctx.fill();
+    });
+  }
 }
 
 function update(dt) {
@@ -217,6 +232,7 @@ function loop(time) {
   drawWarehouse();
   drawObstacles();
   drawSwitches();
+  drawCameras();
   drawSensors();
   drawPackage();
   drawPlayer();
