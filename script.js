@@ -10,6 +10,7 @@ const warehouse = {
 };
 const player = { x: 35, y: 95, w: 24, h: 34, baseHeight: 34, speed: 140, frame: 0, mode: "walk" };
 let currentLevel = 1;
+const switches = [{ x: 430, y: 205, w: 18, h: 18, active: false, label: "Security" }];
 const packageObject = { x: 210, y: 105, w: 22, h: 20, carried: false };
 let packageStatus = "Package ready";
 let noise = 0;
@@ -140,6 +141,12 @@ function updateNoise(dt) {
 }
 
 function interact() {
+  const control = switches.find(s => rectsOverlap(player, s));
+  if (control) {
+    control.active = !control.active;
+    packageStatus = control.active ? "Security switch ON" : "Security switch OFF";
+    return;
+  }
   if (!packageObject.carried && rectsOverlap(player, packageObject)) {
     packageObject.carried = true;
     packageStatus = "Carrying package";
@@ -151,6 +158,13 @@ function interact() {
     packageObject.y = player.y + player.h;
     noise = Math.max(noise, player.mode === "crouch" ? 8 : 22);
     packageStatus = "Package dropped";
+  }
+
+  function drawSwitches() {
+    switches.forEach(control => {
+      ctx.fillStyle = control.active ? "#62d8ae" : "#88939e";
+      ctx.fillRect(control.x, control.y, control.w, control.h);
+    });
   }
 }
 
@@ -187,6 +201,7 @@ function loop(time) {
   }
   drawWarehouse();
   drawObstacles();
+  drawSwitches();
   drawSensors();
   drawPackage();
   drawPlayer();
