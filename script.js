@@ -32,6 +32,7 @@ const levelLimit = 180;
 const sensors = [{ x: 390, y: 115, radius: 95, threshold: 15 }, { x: 690, y: 295, radius: 105, threshold: 15 }];
 const creakTiles = [{ x: 300, y: 250, w: 55, h: 110 }, { x: 620, y: 70, w: 55, h: 110 }];
 const guard = { x: 560, y: 250, w: 24, h: 34, direction: 1, range: [520, 760] };
+const closingDoor = { x: 445, y: 250, w: 18, h: 110, phase: 0 };
 const keys = {};
 
 function rectsOverlap(a, b) { return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y; }
@@ -131,6 +132,10 @@ function drawObstacles() {
   ctx.fillStyle = "#fff";
   ctx.font = "12px system-ui";
   ctx.fillText("GUARD", guard.x - 6, guard.y - 5);
+  closingDoor.phase += .012;
+  closingDoor.h = 110 * (0.35 + 0.65 * (Math.sin(closingDoor.phase) > 0 ? 1 : 0));
+  ctx.fillStyle = "#a66d42";
+  ctx.fillRect(closingDoor.x, closingDoor.y, closingDoor.w, closingDoor.h);
 }
 
 function updateGuard(dt) {
@@ -138,6 +143,7 @@ function updateGuard(dt) {
   if (guard.x > guard.range[1] || guard.x < guard.range[0]) guard.direction *= -1;
   if (rectsOverlap(player, creakTiles.find(tile => rectsOverlap(player, tile)) || { x: -99, y: -99, w: 0, h: 0 })) noise = Math.max(noise, 28);
   if (rectsOverlap(player, guard)) player.x = Math.max(0, player.x - 35 * guard.direction);
+  if (rectsOverlap(player, closingDoor)) player.x = Math.max(20, player.x - 20);
 }
 
 function updateNoise(dt) {
