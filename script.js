@@ -14,6 +14,9 @@ let packageStatus = "Package ready";
 let noise = 0;
 let alertStatus = "Sensors quiet";
 let alarmFlash = 0;
+let elapsed = 0;
+let paused = false;
+let score = 1000;
 const sensors = [{ x: 390, y: 115, radius: 95, threshold: 15 }, { x: 690, y: 295, radius: 105, threshold: 15 }];
 const creakTiles = [{ x: 300, y: 250, w: 55, h: 110 }, { x: 620, y: 70, w: 55, h: 110 }];
 const guard = { x: 560, y: 250, w: 24, h: 34, direction: 1, range: [520, 760] };
@@ -72,6 +75,12 @@ function drawHud() {
   ctx.fillText(`Noise ${Math.round(noise)}%`, 520, 30);
   ctx.fillStyle = alertStatus === "ALARM" ? "#ff5d67" : "#62d8ae";
   ctx.fillText(alertStatus, 650, 30);
+  ctx.fillStyle = "#fff";
+  ctx.fillText(`Score ${score}  Time ${Math.floor(elapsed)}s`, 700, 50);
+  ctx.fillStyle = "#53606b";
+  ctx.fillRect(16, 58, 180, 8);
+  ctx.fillStyle = "#67b7ff";
+  ctx.fillRect(16, 58, packageStatus === "Package delivered" ? 180 : (packageObject.carried ? 90 : 25), 8);
 }
 
 function drawSensors() {
@@ -170,7 +179,11 @@ function update(dt) {
 function loop(time) {
   const dt = Math.min((time - (loop.last || time)) / 1000, 0.035);
   loop.last = time;
-  update(dt);
+  if (!paused) {
+    update(dt);
+    elapsed += dt;
+    score = Math.max(0, score - dt * 2 - (alertStatus === "ALARM" ? dt * 10 : 0));
+  }
   drawWarehouse();
   drawObstacles();
   drawSensors();
@@ -186,6 +199,7 @@ function loop(time) {
 
 function startGame() {
   menu.style.display = "none"; canvas.style.display = "block";
+  document.getElementById("controls").style.display = "flex";
   requestAnimationFrame(loop);
 }
 
@@ -193,6 +207,9 @@ window.addEventListener("keydown", e => {
   const key = e.key.toLower;
   keys[key] = true;
   if (key === "e") interact();
+  if (key === "p") paused = !paused;
 });
 window.addEventListener("keyup", e => { keys[e.key.toLower] = false; });
 startButton.addEventListener("click", startGame);
+document.getElementById("pause-button").addEventListener("click", () => paused = !paused);
+document.getElementById("restart-button").addEventListener("click", () => location.reload());

@@ -10,6 +10,8 @@ body {
 }
 #game-shell { position: relative; }
 #game { display: none; width: min(960px, 96vw); height: auto; background: #151d25; border: 3px solid #33485c; }
+#controls { display: none; gap: 8px; margin-top: 8px; }
+#controls button { padding: 8px 14px; }
 .screen {
   width: min(960px, 96vw);
   min-height: 540px;
