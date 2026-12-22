@@ -26,6 +26,9 @@ let elapsed = 0;
 let paused = false;
 let score = 1000;
 let energy = 100;
+let interactions = 0;
+const interactionLimit = 20;
+const levelLimit = 180;
 const sensors = [{ x: 390, y: 115, radius: 95, threshold: 15 }, { x: 690, y: 295, radius: 105, threshold: 15 }];
 const creakTiles = [{ x: 300, y: 250, w: 55, h: 110 }, { x: 620, y: 70, w: 55, h: 110 }];
 const guard = { x: 560, y: 250, w: 24, h: 34, direction: 1, range: [520, 760] };
@@ -86,6 +89,7 @@ function drawHud() {
   ctx.fillText(alertStatus, 650, 30);
   ctx.fillStyle = "#fff";
   ctx.fillText(`Score ${score}  Time ${Math.floor(elapsed)}s`, 700, 50);
+  ctx.fillText(`Interactions ${interactions}/${interactionLimit}`, 700, 95);
   ctx.fillStyle = "#53606b"; ctx.fillRect(700, 55, 180, 8);
   ctx.fillStyle = "#69aef8"; ctx.fillRect(700, 55, 180 * energy / 100, 8);
   ctx.fillStyle = "#fff"; ctx.fillText(`Energy ${Math.round(energy)}%`, 700, 78);
@@ -158,6 +162,8 @@ function updateNoise(dt) {
 }
 
 function interact() {
+  if (interactions >= interactionLimit) { packageStatus = "Interaction limit reached"; return; }
+  interactions++;
   const control = switches.find(s => rectsOverlap(player, s));
   if (control) {
     if (control.sequence === puzzleStep) {
@@ -292,6 +298,13 @@ function drawGuidance() {
     ctx.fillText(`Score: ${Math.round(score)}  Time: ${Math.floor(elapsed)}s`, 365, 275);
     ctx.fillText("Level 2 unlocked", 405, 310);
     document.getElementById("level2-button").style.display = "inline-block";
+  }
+  if (elapsed >= levelLimit || interactions >= interactionLimit) {
+    ctx.fillStyle = "rgba(20,0,0,.88)";
+    ctx.fillRect(300, 200, 360, 140);
+    ctx.fillStyle = "#ff5d67";
+    ctx.font = "30px system-ui";
+    ctx.fillText("MISSION FAILED", 350, 250);
   }
 }
 
