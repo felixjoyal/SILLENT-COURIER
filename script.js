@@ -12,7 +12,9 @@ const player = { x: 35, y: 95, w: 24, h: 34, baseHeight: 34, speed: 140, frame: 
 const packageObject = { x: 210, y: 105, w: 22, h: 20, carried: false };
 let packageStatus = "Package ready";
 let noise = 0;
-const sensors = [{ x: 390, y: 115, radius: 95 }, { x: 690, y: 295, radius: 105 }];
+let alertStatus = "Sensors quiet";
+let alarmFlash = 0;
+const sensors = [{ x: 390, y: 115, radius: 95, threshold: 15 }, { x: 690, y: 295, radius: 105, threshold: 15 }];
 const keys = {};
 
 function rectsOverlap(a, b) { return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y; }
@@ -66,6 +68,8 @@ function drawHud() {
   ctx.fillRect(350, 18, 160 * noise / 100, 12);
   ctx.fillStyle = "#fff";
   ctx.fillText(`Noise ${Math.round(noise)}%`, 520, 30);
+  ctx.fillStyle = alertStatus === "ALARM" ? "#ff5d67" : "#62d8ae";
+  ctx.fillText(alertStatus, 650, 30);
 }
 
 function drawSensors() {
@@ -92,9 +96,18 @@ function updateNoise(dt) {
   }
   sensors.forEach(sensor => {
     const distance = Math.hypot(player.x - sensor.x, player.y - sensor.y);
-    if (distance < sensor.radius) noise = Math.max(noise, generated * (1 - distance / sensor.radius));
+    if (distance < sensor.radius) {
+      const detected = generated * (1 - distance / sensor.radius);
+      noise = Math.max(noise, detected);
+      if (detected > sensor.threshold) {
+        alertStatus = "ALARM";
+        alarmFlash = 1;
+      }
+    }
   });
   noise = Math.max(0, noise - 32 * dt);
+  alarmFlash = Math.max(0, alarmFlash - dt);
+  if (alarmFlash === 0 && noise < 10) alertStatus = "Sensors quiet";
 }
 
 function interact() {
@@ -137,6 +150,10 @@ function loop(time) {
   drawPackage();
   drawPlayer();
   drawHud();
+  if (alarmFlash > 0) {
+    ctx.fillStyle = `rgba(255,45,65,${Math.min(.18, alarmFlash * .18)})`;
+    ctx.fillRect(0, 52, canvas.width, canvas.height - 52);
+  }
   requestAnimationFrame(loop);
 }
 
