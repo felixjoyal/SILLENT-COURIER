@@ -17,6 +17,7 @@ const switches = [
 ];
 let puzzleStep = 1;
 const cameras = [{ x: 820, y: 120, angle: 2.3 }];
+const finalGate = { x: 740, y: 250, w: 20, h: 110 };
 const packageObject = { x: 210, y: 105, w: 22, h: 20, carried: false };
 let packageStatus = "Package ready";
 let noise = 0;
@@ -45,6 +46,10 @@ function drawWarehouse() {
   ctx.fillStyle = "#111820"; ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.fillStyle = "#2d3b46"; warehouse.corridors.forEach(r => ctx.fillRect(r.x, r.y, r.w, r.h));
   ctx.fillStyle = "#8a6542"; warehouse.doors.forEach(r => ctx.fillRect(r.x, r.y, r.w, r.h));
+  if (currentLevel === 2) {
+    ctx.fillStyle = puzzleStep > switches.length ? "#35b87b" : "#a33b45";
+    ctx.fillRect(finalGate.x, finalGate.y, finalGate.w, finalGate.h);
+  }
   ctx.fillStyle = "#35b87b"; ctx.fillRect(warehouse.delivery.x, warehouse.delivery.y, warehouse.delivery.w, warehouse.delivery.h);
   ctx.fillStyle = "#dff"; ctx.font = "16px system-ui"; ctx.fillText("DELIVERY", warehouse.delivery.x + 5, warehouse.delivery.y + 32);
 }
@@ -229,9 +234,11 @@ function update(dt) {
     player.h = player.mode === "crouch" ? 22 : player.baseHeight;
     const moveSpeed = player.mode === "run" ? 220 : (player.mode === "crouch" ? 70 : 140);
     player.x += dx * moveSpeed * dt;
-    if (!inCorridor(player) || warehouse.doors.some(r => rectsOverlap(player, r))) player.x = oldX;
+    if (!inCorridor(player) || warehouse.doors.some(r => rectsOverlap(player, r)) ||
+      (currentLevel === 2 && puzzleStep <= switches.length && rectsOverlap(player, finalGate))) player.x = oldX;
     player.y += dy * moveSpeed * dt;
-    if (!inCorridor(player) || warehouse.doors.some(r => rectsOverlap(player, r))) player.y = oldY;
+    if (!inCorridor(player) || warehouse.doors.some(r => rectsOverlap(player, r)) ||
+      (currentLevel === 2 && puzzleStep <= switches.length && rectsOverlap(player, finalGate))) player.y = oldY;
     player.frame += dt * 8;
     if (player.mode === "run") energy = Math.max(0, energy - 18 * dt);
     else if (player.mode === "crouch") energy = Math.min(100, energy + 5 * dt);
