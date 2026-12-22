@@ -9,6 +9,7 @@ const warehouse = {
   delivery: { x: 850, y: 95, w: 70, h: 55 }
 };
 const player = { x: 35, y: 95, w: 24, h: 34, baseHeight: 34, speed: 140, frame: 0, mode: "walk" };
+let currentLevel = 1;
 const packageObject = { x: 210, y: 105, w: 22, h: 20, carried: false };
 let packageStatus = "Package ready";
 let noise = 0;
@@ -204,6 +205,17 @@ function startGame() {
   requestAnimationFrame(loop);
 }
 
+function startLevel2() {
+  currentLevel = 2;
+  warehouse.corridors.push({ x: 170, y: 420, w: 620, h: 90 });
+  warehouse.doors.push({ x: 330, y: 180, w: 20, h: 70 });
+  warehouse.delivery.x = 860;
+  warehouse.delivery.y = 430;
+  sensors.push({ x: 220, y: 465, radius: 85, threshold: 12 });
+  startGame();
+  document.getElementById("level2-button").style.display = "none";
+}
+
 function drawGuidance() {
   if (elapsed < 12 && packageStatus !== "Package delivered") {
     ctx.fillStyle = "rgba(0,0,0,.72)";
@@ -237,3 +249,4 @@ window.addEventListener("keyup", e => { keys[e.key.toLower] = false; });
 startButton.addEventListener("click", startGame);
 document.getElementById("pause-button").addEventListener("click", () => paused = !paused);
 document.getElementById("restart-button").addEventListener("click", () => location.reload());
+document.getElementById("level2-button").addEventListener("click", startLevel2);
