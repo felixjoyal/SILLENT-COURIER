@@ -19,6 +19,7 @@ let alarmFlash = 0;
 let elapsed = 0;
 let paused = false;
 let score = 1000;
+let energy = 100;
 const sensors = [{ x: 390, y: 115, radius: 95, threshold: 15 }, { x: 690, y: 295, radius: 105, threshold: 15 }];
 const creakTiles = [{ x: 300, y: 250, w: 55, h: 110 }, { x: 620, y: 70, w: 55, h: 110 }];
 const guard = { x: 560, y: 250, w: 24, h: 34, direction: 1, range: [520, 760] };
@@ -79,6 +80,9 @@ function drawHud() {
   ctx.fillText(alertStatus, 650, 30);
   ctx.fillStyle = "#fff";
   ctx.fillText(`Score ${score}  Time ${Math.floor(elapsed)}s`, 700, 50);
+  ctx.fillStyle = "#53606b"; ctx.fillRect(700, 55, 180, 8);
+  ctx.fillStyle = "#69aef8"; ctx.fillRect(700, 55, 180 * energy / 100, 8);
+  ctx.fillStyle = "#fff"; ctx.fillText(`Energy ${Math.round(energy)}%`, 700, 78);
   ctx.fillStyle = "#53606b";
   ctx.fillRect(16, 58, 180, 8);
   ctx.fillStyle = "#67b7ff";
@@ -185,7 +189,11 @@ function update(dt) {
     player.y += dy * moveSpeed * dt;
     if (!inCorridor(player) || warehouse.doors.some(r => rectsOverlap(player, r))) player.y = oldY;
     player.frame += dt * 8;
+    if (player.mode === "run") energy = Math.max(0, energy - 18 * dt);
+    else if (player.mode === "crouch") energy = Math.min(100, energy + 5 * dt);
   }
+  if (player.mode !== "run") energy = Math.min(100, energy + 3 * dt);
+  if (energy <= 0 && player.mode === "run") player.mode = "walk";
   if (!dx && !dy) { player.mode = "idle"; player.h = player.baseHeight; }
   updateNoise(dt);
   updateGuard(dt);
