@@ -194,6 +194,7 @@ function loop(time) {
     ctx.fillStyle = `rgba(255,45,65,${Math.min(.18, alarmFlash * .18)})`;
     ctx.fillRect(0, 52, canvas.width, canvas.height - 52);
   }
+  drawGuidance();
   requestAnimationFrame(loop);
 }
 
@@ -201,6 +202,29 @@ function startGame() {
   menu.style.display = "none"; canvas.style.display = "block";
   document.getElementById("controls").style.display = "flex";
   requestAnimationFrame(loop);
+}
+
+function drawGuidance() {
+  if (elapsed < 12 && packageStatus !== "Package delivered") {
+    ctx.fillStyle = "rgba(0,0,0,.72)";
+    ctx.fillRect(230, 430, 500, 80);
+    ctx.fillStyle = "#fff";
+    ctx.font = "16px system-ui";
+    ctx.fillText("Move with WASD/Arrows • Shift crouches • Ctrl runs", 270, 460);
+    ctx.fillText("E: pick up/drop • deliver the brown package", 270, 488);
+  }
+  if (packageStatus === "Package delivered") {
+    ctx.fillStyle = "rgba(4,20,15,.92)";
+    ctx.fillRect(280, 180, 400, 180);
+    ctx.fillStyle = "#62d8ae";
+    ctx.font = "32px system-ui";
+    ctx.fillText("LEVEL 1 COMPLETE", 330, 235);
+    ctx.fillStyle = "#fff";
+    ctx.font = "16px system-ui";
+    ctx.fillText(`Score: ${Math.round(score)}  Time: ${Math.floor(elapsed)}s`, 365, 275);
+    ctx.fillText("Level 2 unlocked", 405, 310);
+    document.getElementById("level2-button").style.display = "inline-block";
+  }
 }
 
 window.addEventListener("keydown", e => {
