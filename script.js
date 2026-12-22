@@ -11,6 +11,8 @@ const warehouse = {
 const player = { x: 35, y: 95, w: 24, h: 34, speed: 140, frame: 0 };
 const packageObject = { x: 210, y: 105, w: 22, h: 20, carried: false };
 let packageStatus = "Package ready";
+let noise = 0;
+const sensors = [{ x: 390, y: 115, radius: 95 }, { x: 690, y: 295, radius: 105 }];
 const keys = {};
 
 function rectsOverlap(a, b) { return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y; }
@@ -58,6 +60,39 @@ function drawHud() {
   ctx.font = "16px system-ui";
   ctx.fillText(packageStatus, 16, 32);
   ctx.fillText("Press E to interact", 780, 32);
+  ctx.fillStyle = "#53606b";
+  ctx.fillRect(350, 18, 160, 12);
+  ctx.fillStyle = noise > 70 ? "#ff5d67" : "#62d8ae";
+  ctx.fillRect(350, 18, 160 * noise / 100, 12);
+  ctx.fillStyle = "#fff";
+  ctx.fillText(`Noise ${Math.round(noise)}%`, 520, 30);
+}
+
+function drawSensors() {
+  ctx.save();
+  sensors.forEach(sensor => {
+    ctx.fillStyle = "rgba(255,196,74,.12)";
+    ctx.beginPath();
+    ctx.arc(sensor.x, sensor.y, sensor.radius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255,196,74,.65)";
+    ctx.beginPath();
+    ctx.arc(sensor.x, sensor.y, sensor.radius, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = "#ffc44a";
+    ctx.fillRect(sensor.x - 7, sensor.y - 7, 14, 14);
+  });
+  ctx.restore();
+}
+
+function updateNoise(dt) {
+  let generated = 0;
+  if (keys.ArrowLeft || keys.ArrowRight || keys.ArrowUp || keys.ArrowDown || keys.a || keys.d || keys.w || keys.s) generated = 18;
+  sensors.forEach(sensor => {
+    const distance = Math.hypot(player.x - sensor.x, player.y - sensor.y);
+    if (distance < sensor.radius) noise = Math.max(noise, generated * (1 - distance / sensor.radius));
+  });
+  noise = Math.max(0, noise - 32 * dt);
 }
 
 function interact() {
@@ -84,6 +119,7 @@ function update(dt) {
     if (!inCorridor(player) || warehouse.doors.some(r => rectsOverlap(player, r))) player.y = oldY;
     player.frame += dt * 8;
   }
+  updateNoise(dt);
 }
 
 function loop(time) {
@@ -91,6 +127,7 @@ function loop(time) {
   loop.last = time;
   update(dt);
   drawWarehouse();
+  drawSensors();
   drawPackage();
   drawPlayer();
   drawHud();
