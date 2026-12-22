@@ -2,6 +2,25 @@ const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
 const menu = document.getElementById("menu");
 const startButton = document.getElementById("start-button");
+let audioContext;
+let loopStarted = false;
+
+function playTone(frequency = 440, duration = .08) {
+  try {
+    audioContext ||= new (window.AudioContext || window.webkitAudioContext)();
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    oscillator.frequency.value = frequency;
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+    gain.gain.setValueAtTime(.025, audioContext.currentTime);
+    gain.gain.exponentialRampToValueAtTime(.001, audioContext.currentTime + duration);
+    oscillator.start();
+    oscillator.stop(audioContext.currentTime + duration);
+  } catch (_) {
+    // Audio is optional in browsers that block Web Audio.
+  }
+}
 
 const warehouse = {
   corridors: [{ x: 0, y: 70, w: 960, h: 110 }, { x: 0, y: 250, w: 960, h: 110 }, { x: 80, y: 180, w: 110, h: 70 }, { x: 770, y: 180, w: 110, h: 70 }],
@@ -173,7 +192,7 @@ function updateNoise(dt) {
 }
 
 function interact() {
-  if (interactions >= interactionLimit) { packageStatus = "Interaction limit reached"; return; }
+  if (interactions >= interactionLimit) { packageStatus = "Interaction limit reached"; playTone(180, .12); return; }
   interactions++;
   const control = switches.find(s => rectsOverlap(player, s));
   if (control) {
@@ -181,14 +200,17 @@ function interact() {
       control.active = true;
       puzzleStep++;
       packageStatus = puzzleStep > switches.length ? "Puzzle complete" : `Activate switch ${puzzleStep}`;
+      playTone(660);
     } else {
       packageStatus = `Wrong sequence - expected ${puzzleStep}`;
+      playTone(180, .15);
     }
     return;
   }
   if (!packageObject.carried && rectsOverlap(player, packageObject)) {
     packageObject.carried = true;
     packageStatus = "Carrying package";
+    playTone(520);
   } else if (packageObject.carried && rectsOverlap(player, warehouse.delivery)) {
     packageStatus = "Package delivered";
   } else if (packageObject.carried) {
@@ -197,6 +219,8 @@ function interact() {
     packageObject.y = player.y + player.h;
     noise = Math.max(noise, player.mode === "crouch" ? 8 : 22);
     packageStatus = "Package dropped";
+    playTone(220, .12);
+
   }
 
   function drawSwitches() {
@@ -277,7 +301,10 @@ function loop(time) {
 function startGame() {
   menu.style.display = "none"; canvas.style.display = "block";
   document.getElementById("controls").style.display = "flex";
-  requestAnimationFrame(loop);
+  if (!loopStarted) {
+    loopStarted = true;
+    requestAnimationFrame(loop);
+  }
 }
 
 function startLevel2() {
