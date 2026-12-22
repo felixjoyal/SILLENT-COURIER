@@ -15,6 +15,8 @@ let noise = 0;
 let alertStatus = "Sensors quiet";
 let alarmFlash = 0;
 const sensors = [{ x: 390, y: 115, radius: 95, threshold: 15 }, { x: 690, y: 295, radius: 105, threshold: 15 }];
+const creakTiles = [{ x: 300, y: 250, w: 55, h: 110 }, { x: 620, y: 70, w: 55, h: 110 }];
+const guard = { x: 560, y: 250, w: 24, h: 34, direction: 1, range: [520, 760] };
 const keys = {};
 
 function rectsOverlap(a, b) { return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y; }
@@ -89,6 +91,23 @@ function drawSensors() {
   ctx.restore();
 }
 
+function drawObstacles() {
+  ctx.fillStyle = "#78623e";
+  creakTiles.forEach(tile => ctx.fillRect(tile.x, tile.y, tile.w, tile.h));
+  ctx.fillStyle = "#d86b74";
+  ctx.fillRect(guard.x, guard.y, guard.w, guard.h);
+  ctx.fillStyle = "#fff";
+  ctx.font = "12px system-ui";
+  ctx.fillText("GUARD", guard.x - 6, guard.y - 5);
+}
+
+function updateGuard(dt) {
+  guard.x += guard.direction * 45 * dt;
+  if (guard.x > guard.range[1] || guard.x < guard.range[0]) guard.direction *= -1;
+  if (rectsOverlap(player, creakTiles.find(tile => rectsOverlap(player, tile)) || { x: -99, y: -99, w: 0, h: 0 })) noise = Math.max(noise, 28);
+  if (rectsOverlap(player, guard)) player.x = Math.max(0, player.x - 35 * guard.direction);
+}
+
 function updateNoise(dt) {
   let generated = 0;
   if (keys.ArrowLeft || keys.ArrowRight || keys.ArrowUp || keys.ArrowDown || keys.a || keys.d || keys.w || keys.s) {
@@ -145,6 +164,7 @@ function update(dt) {
   }
   if (!dx && !dy) { player.mode = "idle"; player.h = player.baseHeight; }
   updateNoise(dt);
+  updateGuard(dt);
 }
 
 function loop(time) {
@@ -152,6 +172,7 @@ function loop(time) {
   loop.last = time;
   update(dt);
   drawWarehouse();
+  drawObstacles();
   drawSensors();
   drawPackage();
   drawPlayer();
